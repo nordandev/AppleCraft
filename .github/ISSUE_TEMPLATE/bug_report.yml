@@ -1,0 +1,42 @@
+# Made by Nordan
+name: Bug report
+description: Report a problem with AppleCraft.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a possible vulnerability, follow the [security policy](https://github.com/nordandev/AppleCraft/blob/main/SECURITY.md).
+        Remove account names and private paths from logs and screenshots. Keep your originals.plist private.
+  - type: input
+    id: version
+    attributes:
+      label: AppleCraft version or commit
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: macOS version and Mac model
+      description: Include the build number if you know it. Leave out the serial number.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Name the page and control. For an accessibility problem, mention any assistive software you used.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the error message and whether Undo was available.
+    validations:
+      required: true

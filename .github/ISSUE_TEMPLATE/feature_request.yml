@@ -1,0 +1,22 @@
+# Made by Nordan
+name: Feature request
+description: Suggest a change to AppleCraft.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Include your macOS version if it affects the task.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like AppleCraft to do?
+      description: For a system change, explain what Undo should restore.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: How do you handle this today?

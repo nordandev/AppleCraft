@@ -32,3 +32,25 @@ jobs:
           (cd dist && sha256sum --strict -c SHA256SUMS.txt)
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --latest \
             --title "AppleCraft $GITHUB_REF_NAME" --notes-file "docs/RELEASE-NOTES-$GITHUB_REF_NAME.md"
+
+  check-downloads:
+    needs: publish
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Download the published files and verify their checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --dir dist
+          cd dist
+          shasum -a 256 -c SHA256SUMS.txt
+          ditto -x -k "AppleCraft-$GITHUB_REF_NAME-arm64.zip" "$RUNNER_TEMP/archive"
+          codesign --verify --deep --strict "$RUNNER_TEMP/archive/AppleCraft.app"
+      - name: Install and launch the published DMG on a fresh Mac
+        env:
+          APPLECRAFT_VM: '1'
+        run: bash .github/ci/install.sh
