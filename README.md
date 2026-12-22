@@ -18,16 +18,15 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> &middot;
+  <a href="https://windowcraft.dev"><b>windowcraft.dev</b></a> &middot;
+  <a href="https://github.com/nordandev/AppleCraft/releases/latest">Download</a> &middot;
   <a href="docs/RELEASE-NOTES-0.1.0.md">Release notes</a> &middot;
-  <a href="#build-and-run">Build and run</a> &middot;
   <a href="#what-it-does">What it does</a> &middot;
-  <a href="#undo-a-change">Undo a change</a> &middot;
+  <a href="#install">Install</a> &middot;
   <a href="#privacy">Privacy</a> &middot;
-  <a href="CHANGELOG.md">Changelog</a> &middot;
-  <a href="CONTRIBUTING.md">Contribute</a> &middot;
+  <a href="#build-and-run">Build and run</a> &middot;
   <a href="#support">Support</a> &middot;
-  <a href="LICENSE">License</a>
+  <a href="#license">License</a>
 </p>
 
 <p align="center">
@@ -64,18 +63,6 @@ AppleCraft 0.1.0 runs on Apple Silicon Macs with macOS 26 or later.
 3. Open the disk image, drag AppleCraft to Applications and eject the image. Open AppleCraft from Applications.
 
 This build has an ad-hoc signature and is not notarized. macOS may block it on first launch. The ZIP on the release page is for the updater.
-
-## Build and run
-
-Use Xcode 26 or later. Run these commands from the repository root.
-
-```sh
-swift test
-./packaging/bundle.sh
-open dist/AppleCraft.app
-```
-
-The script builds an arm64 app with an ad-hoc signature. You can run it from `dist` or copy it to `/Applications` or `~/Applications`.
 
 Only app installs and upgrades need [Homebrew](https://brew.sh/). AppleCraft looks for `/opt/homebrew/bin/brew`. If it's missing, the Applications page has a link to the Homebrew website.
 
@@ -115,6 +102,18 @@ To remove AppleCraft itself, use History > Undo all first if you want your origi
 AppleCraft collects no telemetry. By default, it checks GitHub for a new release at startup and once a day while the window stays open. Settings > Updates defaults to Notify. Choose Off to stop scheduled checks or Install automatically to let AppleCraft replace a copy in a writable Applications folder.
 
 The [privacy policy](PRIVACY.md) covers update checks, Homebrew and local files.
+
+## Build and run
+
+Use Xcode 26 or later. Run these commands from the repository root.
+
+```sh
+swift test
+./packaging/bundle.sh
+open dist/AppleCraft.app
+```
+
+The script builds an arm64 app with an ad-hoc signature. You can run it from `dist` or copy it to `/Applications` or `~/Applications`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the test instructions.
 
 ## Support
 
