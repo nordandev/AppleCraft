@@ -30,7 +30,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/applications.png" alt="AppleCraft in dark mode with the Browsers category open in Applications" width="900">
+  <img src="docs/screenshots/tweaks.png" alt="AppleCraft in dark mode showing Finder and Dock settings on the Tweaks page" width="100%">
 </p>
 
 <table>
