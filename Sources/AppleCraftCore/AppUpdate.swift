@@ -118,7 +118,7 @@ public enum AppUpdate {
         }
         try Shell.run("/usr/bin/codesign", ["--verify", "--strict", "--deep", new.path])
         if let signer = team(of: app), team(of: new) != signer { throw Problem("The download is signed by someone else.") }
-        _ = try files.replaceItemAt(app, withItemAt: new)
+        _ = try FileManager.default.replaceItemAt(app, withItemAt: new)
     }
 
     private static func fetch(_ url: URL) async throws -> Data {

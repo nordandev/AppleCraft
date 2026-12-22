@@ -50,7 +50,7 @@ public enum Startup {
             (.everyone, URL(filePath: "/Library/LaunchAgents")),
             (.system, URL(filePath: "/Library/LaunchDaemons")),
         ]
-        return folders.flatMap { scope, folder in
+        return folders.flatMap { scope, folder -> [StartupItem] in
             let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
             return files.filter { $0.pathExtension == "plist" }.compactMap { url -> StartupItem? in
                 guard let info = NSDictionary(contentsOf: url), let label = info["Label"] as? String,
