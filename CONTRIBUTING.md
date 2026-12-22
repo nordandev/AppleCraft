@@ -1,21 +1,16 @@
 <!-- Made by Nordan -->
 # Contributing to AppleCraft
 
-Send changes as GitHub pull requests, one change per pull request. Run these checks on a Mac first.
+Send changes as GitHub pull requests, one change per pull request. Run `swift test` first.
+
+`Sources/AppleCraftCore` reads and changes the Mac and has no interface. `Sources/AppleCraft` is the window.
+
+## Tests
+
+`swift test` never changes the Mac it runs on. The tests in `LiveTests` change settings, load a launch agent and move files to the Trash. They run only with `APPLECRAFT_VM=1`. Set it in a macOS virtual machine and nowhere else.
 
 ```sh
-cargo clippy --all-targets --locked -- -D warnings
-cargo test --locked
+APPLECRAFT_VM=1 swift test
 ```
 
-From Windows or Linux you can check the Mac code without building it, once rustup has the target from `rust-toolchain.toml`.
-
-```sh
-cargo clippy --all-targets --locked --target aarch64-apple-darwin -- -D warnings
-```
-
-`cargo run` also opens the window on Windows for layout work. AppleCraft ships for macOS only, so put code that reads or changes the system behind `#[cfg(target_os = "macos")]`.
-
-Tests never change the Mac they run on. Check system changes by hand in a macOS virtual machine, and write in the pull request which macOS version you used.
-
-Any file, preference or launch agent that AppleCraft creates must also be removed when it is uninstalled.
+Any file, preference or launch agent that AppleCraft creates must also go away with "Remove and quit" in Settings.

@@ -11,9 +11,12 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-latest
+    runs-on: macos-26
+    env:
+      # The runner is a throwaway virtual machine, so the tests that change
+      # settings run too. Never set this on a real Mac.
+      APPLECRAFT_VM: 1
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: cargo clippy --all-targets --locked -- -D warnings
-      - run: cargo test --locked
+      - run: swift test
       - run: ./packaging/bundle.sh

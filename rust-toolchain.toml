@@ -1,5 +1,0 @@
-# Made by Nordan
-[toolchain]
-channel = "1.99.1"
-components = ["clippy"]
-targets = ["aarch64-apple-darwin"]
