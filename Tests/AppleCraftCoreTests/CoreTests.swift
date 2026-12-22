@@ -132,6 +132,26 @@ import Testing
         #expect(AppUpdate.checksum(of: "Missing.zip", in: sums) == nil)
         #expect(AppUpdate.checksum(of: "Short.zip", in: "abc  Short.zip") == nil)
     }
+
+    @Test func savedPreferencesKeepTheirTypesAndMissingKeys() throws {
+        let values: [Any?] = [nil, true, 2, 0.15, "scale"]
+        let originals = try values.enumerated().map {
+            try Original(domain: "dev.nordan.test", key: String($0.offset), value: $0.element)
+        }
+        let store = Store(originals: ["test": originals])
+        let data = try PropertyListEncoder().encode(store)
+        let copy = try PropertyListDecoder().decode(Store.self, from: data)
+        #expect(copy == store)
+        for (original, value) in zip(try #require(copy.originals["test"]), values) {
+            #expect(try Preferences.same(original.value(), value))
+        }
+    }
+
+    @Test func updatesRequireAnApplicationsFolder() {
+        for path in ["/tmp/AppleCraft.app", "/Applications/Subfolder/AppleCraft.app", "/Applications/AppleCraft.zip"] {
+            #expect(!AppUpdate.canInstall(over: URL(filePath: path)))
+        }
+    }
 }
 
 /// These change the Mac they run on. They run only with APPLECRAFT_VM=1, which
@@ -189,5 +209,69 @@ struct LiveTests {
     @Test(.enabled(if: Homebrew.available)) func homebrewKnowsEveryApp() throws {
         _ = try Homebrew.installed()
         try Homebrew.check(Homebrew.apps.map(\.cask))
+    }
+
+    @Test func cleanupMovesOnlySelectedCaches() throws {
+        let files = FileManager.default
+        let root = URL.libraryDirectory.appending(path: "Caches")
+        let selected = root.appending(path: UUID().uuidString)
+        let kept = root.appending(path: UUID().uuidString)
+        defer {
+            try? files.removeItem(at: selected)
+            try? files.removeItem(at: kept)
+        }
+        for url in [selected, kept] {
+            try files.createDirectory(at: url, withIntermediateDirectories: true)
+            try Data(repeating: 42, count: 2_000_000).write(to: url.appending(path: "test"))
+        }
+        let scanned = Cleanup.scan()
+        let item = try #require(scanned.first { $0.url.path == selected.path })
+        #expect(scanned.contains { $0.url.path == kept.path })
+        try Cleanup.clean([item])
+        #expect(!files.fileExists(atPath: selected.path))
+        #expect(files.fileExists(atPath: kept.path))
+    }
+
+    @Test func purgeRemovesSavedValues() throws {
+        let original = try Original(domain: "dev.nordan.test", key: "test", value: 42)
+        let store = Store(originals: ["test": [original]])
+        try #require(try Store.load().originals.isEmpty)
+        try store.save()
+        #expect(try Store.load() == store)
+        try purgeSavedData()
+        #expect(!FileManager.default.fileExists(atPath: Store.folder.path))
+        #expect(try Store.load().originals.isEmpty)
+    }
+
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["APPLECRAFT_PACKAGES"] != nil))
+    func updaterChecksAndReplacesALocalCopy() throws {
+        let files = FileManager.default
+        let dist = URL(filePath: try #require(ProcessInfo.processInfo.environment["APPLECRAFT_PACKAGES"]))
+        let source = dist.appending(path: "AppleCraft.app")
+        let plist = try #require(NSDictionary(contentsOf: source.appending(path: "Contents/Info.plist")))
+        let tag = try #require(plist["CFBundleShortVersionString"] as? String)
+        let release = Release(version: try #require(Version(tag)), tag: tag)
+        let zip = dist.appending(path: release.archive)
+        let sums = try String(contentsOf: dist.appending(path: "SHA256SUMS.txt"), encoding: .utf8)
+        let folder = files.temporaryDirectory.appending(path: UUID().uuidString)
+        let apps = URL.homeDirectory.appending(path: "Applications")
+        let app = apps.appending(path: "\(UUID().uuidString).app")
+        try files.createDirectory(at: apps, withIntermediateDirectories: true)
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer {
+            try? files.removeItem(at: app)
+            try? files.removeItem(at: folder)
+        }
+        try files.copyItem(at: source, to: app)
+        let marker = app.appending(path: "old-copy")
+        try Data().write(to: marker)
+        let wrong = String(repeating: "0", count: 64) + "  " + release.archive
+        #expect(throws: Problem.self) {
+            try AppUpdate.replace(app, with: release, zip: zip, sums: wrong, in: folder)
+        }
+        #expect(files.fileExists(atPath: marker.path))
+        try AppUpdate.replace(app, with: release, zip: zip, sums: sums, in: folder)
+        #expect(!files.fileExists(atPath: marker.path))
+        try Shell.run("/usr/bin/codesign", ["--verify", "--strict", "--deep", app.path])
     }
 }

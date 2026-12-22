@@ -98,6 +98,12 @@ public enum AppUpdate {
         let zip = folder.appending(path: release.archive)
         try files.moveItem(at: try await download(release.file(release.archive)), to: zip)
         let sums = String(decoding: try await fetch(release.file("SHA256SUMS.txt")), as: UTF8.self)
+        try replace(app, with: release, zip: zip, sums: sums, in: folder)
+    }
+
+    /// CI uses the same checks with a local archive on a disposable Mac.
+    static func replace(_ app: URL, with release: Release, zip: URL, sums: String, in folder: URL) throws {
+        guard canInstall(over: app) else { throw Problem("AppleCraft can only update itself in an Applications folder.") }
         guard let expected = checksum(of: release.archive, in: sums) else { throw Problem("The release lists no checksum for \(release.archive).") }
         let actual = SHA256.hash(data: try Data(contentsOf: zip)).map { String(format: "%02x", $0) }.joined()
         guard actual == expected else { throw Problem("The download does not match its checksum.") }
