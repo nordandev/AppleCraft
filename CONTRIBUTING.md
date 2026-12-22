@@ -14,6 +14,8 @@ swift test
 
 The [bundle script](packaging/bundle.sh) replaces `dist/AppleCraft.app`, checks the property list and verifies the ad-hoc signature. See the [release checklist](docs/RELEASE-CHECKLIST.md) for distribution builds.
 
+CI also compiles the app and test targets with Xcode 26.0 on a separate runner. This checks compatibility with Swift 6.2. The tests and the app run on macOS 26.
+
 ## Where to make a change
 
 | Path | Contents |

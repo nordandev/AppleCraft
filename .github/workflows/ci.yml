@@ -12,6 +12,22 @@ permissions:
   contents: read
 
 jobs:
+  minimum-xcode:
+    # This image has the first Xcode 26 SDK. Only run the app on macOS 26.
+    runs-on: macos-15
+    timeout-minutes: 10
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compile the app and tests with Swift 6.2
+        run: |
+          xcodebuild -version
+          swift --version
+          swift build --build-tests --triple arm64-apple-macosx26.0
+
   verify:
     runs-on: macos-26
     timeout-minutes: 20
