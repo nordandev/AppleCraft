@@ -1,6 +1,6 @@
 <!-- Made by Nordan -->
 <p align="center">
-  <img src="assets/panther.png" alt="AppleCraft logo" width="128">
+  <img src="assets/panther.png" alt="AppleCraft logo" width="159">
 </p>
 
 <h1 align="center">AppleCraft</h1>
